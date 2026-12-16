@@ -1,111 +1,362 @@
+import { useEffect, useMemo, useState } from 'react';
 import { allProjects } from '../data/profile.js';
 import { slug } from '../sections.js';
-import Item from './Item.jsx';
 import Section from './Section.jsx';
 
-function Meta({ p }) {
-  const rows = [
-    ['Role', p.role], ['Client', p.client], ['Team', p.team], ['Adviser', p.adviser], ['When', p.date],
-  ].filter(([, v]) => v);
-  if (!rows.length) return null;
+const FILTERS = [
+  { id: 'all', label: 'All projects' },
+  { id: 'live', label: 'Live & Playable' },
+  { id: 'systems', label: 'Web Systems' },
+];
+
+function ExternalLinkIcon() {
   return (
-    <dl className="meta">
-      {rows.map(([k, v]) => (
-        <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
-      ))}
-    </dl>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3" />
+    </svg>
   );
 }
 
-function CaseStudy({ cs }) {
-  if (!cs) return null;
+function CloseIcon() {
   return (
-    <details className="case">
-      <summary>Case study</summary>
-      {cs.problem && (<><h4>The problem</h4><p>{cs.problem}</p></>)}
-      {cs.features?.length > 0 && (
-        <>
-          <h4>Features</h4>
-          <ul className="features">
-            {cs.features.map((f) => (
-              <li key={f.title}><strong>{f.title}.</strong> {f.description}</li>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <path d="M18 6 6 18M6 6l12 12" />
+    </svg>
+  );
+}
+
+function combinedTags(p) {
+  const list = [...(p.techStack || []), ...(p.tags || [])];
+  const seen = new Set();
+  return list.filter((tag) => {
+    const key = tag.toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function CaseStudyModal({ project, onClose }) {
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [onClose]);
+
+  const cs = project.caseStudy;
+  const metaRows = [
+    ['Role', project.role],
+    ['Client', project.client],
+    ['Team', project.team],
+    ['Adviser', project.adviser],
+    ['Timeline', project.date],
+  ].filter(([, val]) => Boolean(val));
+
+  const tags = combinedTags(project);
+
+  return (
+    <div
+      className="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-project-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="modal-sheet">
+        <div className="modal-header">
+          <div>
+            {project.badge && (
+              <span className={`badge ${project.url ? 'badge-live' : ''}`}>
+                {project.badge}
+              </span>
+            )}
+            <h3 id="modal-project-title" className="modal-title">
+              {project.title || project.name}
+            </h3>
+          </div>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={onClose}
+            aria-label="Close case study"
+          >
+            <CloseIcon />
+          </button>
+        </div>
+
+        <div className="modal-body">
+          {project.image && (
+            <div className="modal-shot">
+              <img
+                src={project.image}
+                alt={project.imageAlt || `${project.name} screenshot`}
+                width="1200"
+                height="750"
+              />
+            </div>
+          )}
+
+          {metaRows.length > 0 && (
+            <dl className="meta-grid">
+              {metaRows.map(([k, v]) => (
+                <div key={k} className="meta-item">
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+
+          {cs.problem && (
+            <div className="case-block">
+              <h4>The problem</h4>
+              <p>{cs.problem}</p>
+            </div>
+          )}
+
+          {cs.features?.length > 0 && (
+            <div className="case-block">
+              <h4>Key features</h4>
+              <ul className="case-features">
+                {cs.features.map((f) => (
+                  <li key={f.title}>
+                    <strong>{f.title}</strong>
+                    <span>{f.description}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {cs.outcomes?.length > 0 && (
+            <div className="case-block">
+              <h4>Outcomes</h4>
+              <ul className="case-outcomes">
+                {cs.outcomes.map((o) => (
+                  <li key={o}>{o}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {tags.length > 0 && (
+            <div className="case-block">
+              <h4>Technologies</h4>
+              <ul className="tag-list">
+                {tags.map((t) => (
+                  <li key={t} className="tag">{t}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+
+        <div className="modal-footer">
+          {project.url && (
+            <a
+              className="btn btn-primary"
+              href={project.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>Visit {project.host}</span>
+              <ExternalLinkIcon />
+            </a>
+          )}
+          {project.demoUrl && (
+            <a
+              className="btn btn-primary"
+              href={project.demoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>Play the demo</span>
+              <ExternalLinkIcon />
+            </a>
+          )}
+          <button type="button" className="btn btn-secondary" onClick={onClose}>
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ProjectCard({ project, highlighted, onOpenCaseStudy }) {
+  const id = `project-${slug(project.name)}`;
+  const tags = combinedTags(project);
+  const visibleTags = tags.slice(0, 6);
+  const remainingCount = tags.length - visibleTags.length;
+
+  return (
+    <article
+      id={id}
+      className={`card project-card ${highlighted ? 'is-highlighted' : ''}`}
+    >
+      {project.image && (
+        <div className="project-media">
+          <img
+            src={project.image}
+            alt={project.imageAlt || `${project.name} screenshot`}
+            loading="lazy"
+            decoding="async"
+            width="1200"
+            height="750"
+          />
+        </div>
+      )}
+
+      <div className="project-body">
+        <div className="project-top">
+          <div className="project-heading">
+            <h3>{project.name}</h3>
+            {project.badge && (
+              <span className={`badge ${project.url ? 'badge-live' : project.demoUrl ? 'badge-playable' : ''}`}>
+                {project.badge}
+              </span>
+            )}
+          </div>
+          {(project.date || project.role) && (
+            <p className="project-meta-line">
+              {[project.role, project.client, project.date].filter(Boolean).join(' · ')}
+            </p>
+          )}
+        </div>
+
+        {project.title && project.title !== project.name && (
+          <p className="project-subtitle">{project.title}</p>
+        )}
+
+        {project.stages ? (
+          <ol className="pipeline">
+            {project.stages.map((s, idx) => (
+              <li key={s.id} className="pipeline-step">
+                <span className="pipeline-num">{String(idx + 1).padStart(2, '0')}</span>
+                <div>
+                  <strong>{s.name}</strong>
+                  <p>
+                    {s.id === 'accuracy' && <span className="metric-highlight">−40% </span>}
+                    {s.text}
+                  </p>
+                </div>
+              </li>
             ))}
+          </ol>
+        ) : (
+          <p className="project-desc">
+            {project.summary || project.description}
+          </p>
+        )}
+
+        {visibleTags.length > 0 && (
+          <ul className="tag-list" aria-label={project.tagsLabel || 'Technologies'}>
+            {visibleTags.map((t) => (
+              <li key={t} className="tag">{t}</li>
+            ))}
+            {remainingCount > 0 && (
+              <li className="tag tag-more">+{remainingCount} more</li>
+            )}
           </ul>
-        </>
-      )}
-      {cs.outcomes?.length > 0 && (
-        <>
-          <h4>Outcomes</h4>
-          <ul className="outcomes">{cs.outcomes.map((o) => <li key={o}>{o}</li>)}</ul>
-        </>
-      )}
-    </details>
+        )}
+
+        {(project.caseStudy || project.url || project.demoUrl) && (
+          <div className="project-actions">
+            {project.url && (
+              <a
+                className="btn btn-primary btn-sm"
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>Visit site</span>
+                <ExternalLinkIcon />
+              </a>
+            )}
+            {project.demoUrl && (
+              <a
+                className="btn btn-primary btn-sm"
+                href={project.demoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>Play demo</span>
+                <ExternalLinkIcon />
+              </a>
+            )}
+            {project.caseStudy && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => onOpenCaseStudy(project)}
+              >
+                Case study
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    </article>
   );
 }
 
-function ProjectCard({ p }) {
-  const id = `project-${slug(p.name)}`;
+export default function Projects({ highlightedProject }) {
+  const [filter, setFilter] = useState('all');
+  const [activeCaseStudy, setActiveCaseStudy] = useState(null);
+
+  const filteredProjects = useMemo(() => {
+    if (filter === 'live') return allProjects.filter((p) => Boolean(p.url || p.demoUrl));
+    if (filter === 'systems') return allProjects.filter((p) => !p.demoUrl);
+    return allProjects;
+  }, [filter]);
+
   return (
-    <Item id={id} as="article" className="card project">
-      {p.image && (
-        <div className="shot">
-          <img src={p.image} alt={p.imageAlt || `${p.name} screenshot`} loading="lazy" decoding="async" width="1200" height="750" />
-        </div>
-      )}
-      <div className="project-head">
-        <h3>{p.name}</h3>
-        {p.badge && <span className={`badge ${p.url ? 'badge-live' : ''}`}>{p.badge}</span>}
+    <Section
+      id="project"
+      eyebrow="Selected Work"
+      title="Projects"
+      intro="Systems, web applications, and builds I’ve shipped—along with the problems they solved."
+    >
+      <div className="filter-bar" role="group" aria-label="Filter projects">
+        {FILTERS.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            className={`filter-pill ${filter === f.id ? 'is-active' : ''}`}
+            aria-pressed={filter === f.id}
+            onClick={() => setFilter(f.id)}
+          >
+            {f.label}
+          </button>
+        ))}
       </div>
-      {p.title && p.title !== p.name && <p className="project-title">{p.title}</p>}
 
-      {p.stages ? (
-        <ol className="pipeline">
-          {p.stages.map((s) => (
-            <li key={s.id}>
-              <strong>{s.name}</strong>
-              <span>{s.id === 'accuracy' && <b className="figure">−40% </b>}{s.text}</span>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <>
-          {p.description && <p>{p.description}</p>}
-          {p.summary && <p className="soft">{p.summary}</p>}
-        </>
-      )}
-
-      <Meta p={p} />
-      {p.tags && (
-        <ul className="tags" aria-label={p.tagsLabel}>{p.tags.map((t) => <li key={t}>{t}</li>)}</ul>
-      )}
-      {p.techStack && (
-        <ul className="tags tags-quiet" aria-label="Tech stack">{p.techStack.map((t) => <li key={t}>{t}</li>)}</ul>
-      )}
-      <CaseStudy cs={p.caseStudy} />
-      {(p.url || p.demoUrl) && (
-        <div className="actions">
-          {p.url && (
-            <a className="button button-primary" href={p.url} target="_blank" rel="noopener noreferrer">
-              Visit {p.host}<span className="visually-hidden"> (opens in a new tab)</span>
-            </a>
-          )}
-          {p.demoUrl && (
-            <a className="button button-primary" href={p.demoUrl} target="_blank" rel="noopener noreferrer">
-              Play the demo<span className="visually-hidden"> (opens in a new tab)</span>
-            </a>
-          )}
-        </div>
-      )}
-    </Item>
-  );
-}
-
-export default function Projects(props) {
-  return (
-    <Section id="project" title="Projects" intro="Things I’ve built and the results they produced." {...props}>
-      <div className="stack">
-        {allProjects.map((p) => <ProjectCard key={p.name} p={p} />)}
+      <div className="projects-grid">
+        {filteredProjects.map((project) => (
+          <ProjectCard
+            key={project.name}
+            project={project}
+            highlighted={highlightedProject === `project-${slug(project.name)}`}
+            onOpenCaseStudy={setActiveCaseStudy}
+          />
+        ))}
       </div>
+
+      {activeCaseStudy && (
+        <CaseStudyModal
+          project={activeCaseStudy}
+          onClose={() => setActiveCaseStudy(null)}
+        />
+      )}
     </Section>
   );
 }

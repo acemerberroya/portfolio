@@ -1,61 +1,133 @@
-import { ROOMS } from '../rooms.js';
-import { setState, useStore } from '../store.js';
+import { useState, useEffect } from 'react';
+import { SECTIONS } from '../sections.js';
+import { profile } from '../data/profile.js';
 
-export default function Header({ section, go, mode, setMode, webgl, room = 'main', use3D = false, switchRoom }) {
-  // Hovering a beacon on the globe lights its nav link, and the other way round.
-  const glow = useStore((s) => s.hoverSection);
-  const sections = ROOMS[room].all;
-  const inEuthenics = room === 'euthenics';
-  const toggleRoom = () => {
-    if (!use3D) { go(ROOMS.euthenics.homeId); return; }
-    switchRoom(inEuthenics ? 'main' : 'euthenics', undefined, { fromKeyboard: true });
+function SunIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+    </svg>
+  );
+}
+
+function MoonIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+    </svg>
+  );
+}
+
+function MenuIcon({ open }) {
+  return open ? (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <path d="M18 6 6 18M6 6l12 12" />
+    </svg>
+  ) : (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </svg>
+  );
+}
+
+export default function Header({ activeSection, onNavigate, theme, onToggleTheme }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const handleLinkClick = (e, id) => {
+    e.preventDefault();
+    setMenuOpen(false);
+    onNavigate(id);
   };
-  const roomLabel = inEuthenics ? '← Portfolio' : 'HTE Evaluation';
+
   return (
     <header className="site-header">
-      <a className="brand" href="#top" onClick={(e) => { e.preventDefault(); go('top'); }}>
-        <span className="brand-mark" aria-hidden="true">AB</span>
-        <span className="brand-name">Acemer Berroya</span>
-      </a>
-      <nav className="nav" aria-label={inEuthenics ? 'HTE Evaluation sections' : 'Sections'}>
-        <ul>
-          {sections.map((s) => (
-            <li key={s.id}>
-              <a
-                href={`#${s.id}`}
-                aria-current={section === s.id ? 'page' : undefined}
-                className={glow === s.id ? 'is-glow' : undefined}
-                onPointerEnter={() => setState({ hoverSection: s.id })}
-                onPointerLeave={() => setState({ hoverSection: null })}
-                onClick={(e) => { e.preventDefault(); go(s.id); }}
-              >
-                {s.label}
-              </a>
-            </li>
-          ))}
-          {/* On small screens the room switch rides in the nav row instead of the header row. */}
-          <li className="nav-room">
-            <button type="button" onClick={toggleRoom}>{roomLabel}</button>
-          </li>
-        </ul>
-      </nav>
-      {/* The keyboard path to the transformation (the core's button is the mouse/touch shortcut). */}
-      <button
-        type="button"
-        className="view-toggle room-toggle"
-        onClick={toggleRoom}
-      >
-        {roomLabel}
-      </button>
-      {webgl && (
-        <button
-          type="button"
-          className="view-toggle"
-          aria-pressed={mode === 'page'}
-          onClick={() => setMode(mode === '3d' ? 'page' : '3d')}
+      <div className="container header-inner">
+        <a
+          className="brand"
+          href="#top"
+          onClick={(e) => handleLinkClick(e, 'top')}
         >
-          {mode === '3d' ? 'Page view' : '3D view'}
-        </button>
+          <span className="brand-mark" aria-hidden="true">AB</span>
+          <span className="brand-name">{profile.name}</span>
+        </a>
+
+        <nav className="nav-desktop" aria-label="Primary navigation">
+          <ul>
+            {SECTIONS.map((s) => (
+              <li key={s.id}>
+                <a
+                  href={`#${s.id}`}
+                  className={activeSection === s.id ? 'is-active' : undefined}
+                  aria-current={activeSection === s.id ? 'location' : undefined}
+                  onClick={(e) => handleLinkClick(e, s.id)}
+                >
+                  {s.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="header-actions">
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={onToggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+          </button>
+
+          <a
+            className="btn btn-primary btn-sm header-cta"
+            href={profile.gmailCompose}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Email me
+          </a>
+
+          <button
+            type="button"
+            className="icon-btn menu-toggle"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav"
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            onClick={() => setMenuOpen((prev) => !prev)}
+          >
+            <MenuIcon open={menuOpen} />
+          </button>
+        </div>
+      </div>
+
+      {menuOpen && (
+        <nav id="mobile-nav" className="nav-mobile" aria-label="Mobile navigation">
+          <div className="container">
+            <ul>
+              {SECTIONS.map((s) => (
+                <li key={s.id}>
+                  <a
+                    href={`#${s.id}`}
+                    className={activeSection === s.id ? 'is-active' : undefined}
+                    onClick={(e) => handleLinkClick(e, s.id)}
+                  >
+                    {s.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </nav>
       )}
     </header>
   );

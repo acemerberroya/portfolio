@@ -1,19 +1,44 @@
-import { profile, summary } from '../data/profile.js';
-import Item from './Item.jsx';
+import { profile, summary, education } from '../data/profile.js';
 import Section from './Section.jsx';
 
-export default function About(props) {
+export default function About() {
   return (
-    <Section id="about" title="About" {...props}>
-      <div className="card about">
-        <img className="avatar" src={profile.photo} alt={`Portrait of ${profile.name}`} width="112" height="112" loading="lazy" />
-        <div className="about-text">
-          {summary.map((p) => <p key={p.slice(0, 24)}>{p}</p>)}
+    <Section
+      id="about"
+      eyebrow="Overview"
+      title="About"
+    >
+      <div className="about-grid">
+        <div className="about-narrative">
+          {summary.map((paragraph) => (
+            <p key={paragraph.slice(0, 28)}>{paragraph}</p>
+          ))}
         </div>
-        <dl className="facts">
-          <Item id="fact-based" as="div"><dt>Based in</dt><dd>{profile.location}</dd></Item>
-          <Item id="fact-goal" as="div"><dt>Career goal</dt><dd>Cloud and network engineering</dd></Item>
-        </dl>
+
+        <aside className="card facts-card" aria-label="Quick facts">
+          <dl className="facts-list">
+            <div className="fact-row">
+              <dt>Based in</dt>
+              <dd>{profile.location}</dd>
+            </div>
+            <div className="fact-row">
+              <dt>Education</dt>
+              <dd>{education.school}</dd>
+            </div>
+            <div className="fact-row">
+              <dt>Degree</dt>
+              <dd>{education.degree}</dd>
+            </div>
+            <div className="fact-row">
+              <dt>Career goal</dt>
+              <dd>Cloud and network engineering</dd>
+            </div>
+            <div className="fact-row">
+              <dt>AWS Core</dt>
+              <dd>VPC, EC2, S3, Lambda, RDS</dd>
+            </div>
+          </dl>
+        </aside>
       </div>
     </Section>
   );

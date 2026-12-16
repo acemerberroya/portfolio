@@ -9,10 +9,11 @@
       content="Portfolio of Acemer Berroya, a freelance web developer and IT student from San Pedro City, Philippines, working toward a career in cloud and network engineering."
     />
     <meta name="author" content="Acemer Berroya" />
-    <meta name="theme-color" content="#05080D" />
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <!-- Start the font download immediately, in parallel with the JavaScript -->
+    <!-- Preload self-hosted UI font -->
     <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin />
 
     <!-- Open Graph / social preview -->
@@ -29,22 +30,25 @@
     <meta name="twitter:title" content="Acemer Berroya | Web Developer, Aspiring Cloud Engineer" />
     <meta name="twitter:image" content="/og-image.png" />
 
-    <style>
-      /* Paints before the app loads: dark room + soft hologram glow, no flash of white. */
-      html, body { background: #05080d; color: #e9eef5; margin: 0; }
-      #boot { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none;
-        background: radial-gradient(circle at 50% 46%, rgba(80,200,255,.22), rgba(5,8,13,0) 42%); }
-    </style>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('theme');
+          if (saved === 'dark' || saved === 'light') {
+            document.documentElement.dataset.theme = saved;
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <noscript>
-      <p style="padding:2rem;font-family:sans-serif">
+      <p style="padding: 2rem; font-family: system-ui, sans-serif;">
         Acemer Berroya — web developer and aspiring cloud engineer.
         Email <a href="mailto:acemerberroya1705@gmail.com">acemerberroya1705@gmail.com</a>
         or call <a href="tel:+639308644747">0930-864-4747</a>.
       </p>
     </noscript>
-    <div id="boot" aria-hidden="true"></div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

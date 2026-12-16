@@ -1,11 +1,11 @@
 // All portfolio content lives here. Edit this file to update the site.
 
 export const profile = {
-  name: 'Acemer Berroya',
+  name: 'Acemer D. Berroya',
   shortName: 'Acemer',
   role: 'Web Developer, Aspiring Cloud Engineer',
   location: 'San Pedro City, Philippines',
-  phone: '0930-864-4747',
+  phone: '+(63) 930-864-4747',
   phoneHref: 'tel:+639308644747',
   github: 'github.com/acemerberroya',
   githubHref: 'https://github.com/acemerberroya',
@@ -21,7 +21,7 @@ export const profile = {
 
 export const summary = [
   'I’m an Information Technology student at STI College Alabang, and I’ve been taking on freelance web development work since 2024. My goal is to become a cloud or network engineer.',
-  'My client work covers mobile-friendly sites for a growing business, web-based tools for managing inventory and apps backed by a database, plus speed and security improvements to existing sites. On the cloud side, I have a working knowledge of the AWS platform and its core services, including S3, EC2, Lambda and RDS.',
+  'My client work covers mobile-friendly sites for a growing business, web-based tools for managing inventory and apps backed by a database, plus speed and security improvements to existing sites. On the cloud side, I have a working knowledge of the AWS platform and its core services, including VPC, S3, EC2, Lambda and RDS.',
 ];
 
 export const skillGroups = [
@@ -37,13 +37,23 @@ export const skillGroups = [
   },
   {
     id: 'cloud',
-    name: 'Cloud & Databases',
-    items: ['AWS S3', 'AWS EC2', 'AWS Lambda', 'AWS RDS', 'Supabase', 'MySQL'],
+    name: 'Cloud, Networking & Databases',
+    items: [
+      'AWS VPC',
+      'AWS S3',
+      'AWS EC2',
+      'AWS Lambda',
+      'AWS RDS',
+      'Networking & System Administration',
+      'Supabase',
+      'MySQL',
+    ],
   },
 ];
 
 // What each AWS service is (general AWS descriptions, shown as context).
 export const awsServices = {
+  'AWS VPC': 'Virtual private cloud',
   'AWS S3': 'Object storage',
   'AWS EC2': 'Virtual servers',
   'AWS Lambda': 'Serverless functions',
@@ -55,8 +65,8 @@ export const skillLenses = [
   { id: 'all', name: 'All skills', items: null },
   {
     id: 'aws',
-    name: 'Core AWS Services & Architecture',
-    items: ['AWS S3', 'AWS EC2', 'AWS Lambda', 'AWS RDS'],
+    name: 'Core AWS Services & Networking',
+    items: ['AWS VPC', 'AWS S3', 'AWS EC2', 'AWS Lambda', 'AWS RDS', 'Networking & System Administration'],
   },
   {
     id: 'programming',
@@ -67,6 +77,8 @@ export const skillLenses = [
 
 export const experience = {
   title: 'Freelance Web Developer',
+  organization: 'Self-Employed (Sassy Strands; Ball-Lalo)',
+  location: 'San Pedro City',
   period: '2024 – Present',
   items: [
     'Built mobile-friendly websites for a growing business.',
@@ -75,6 +87,39 @@ export const experience = {
     'Made client websites faster and more secure.',
   ],
 };
+
+export const experiences = [
+  {
+    id: 'sti-360-capstone',
+    title: 'Developer (STI-360 Capstone)',
+    organization: 'STI College Alabang',
+    location: 'Muntinlupa City',
+    period: '2025 – Present',
+    items: [
+      'Architected and built STI-Alabang 360, an enrollment-to-employment campus intelligence portal unifying 6 role-based dashboards.',
+      'Implemented the online entrance exam portal, Supabase Edge Function assessment analysis, and records archive vault.',
+      'Collaborated across a 2-developer, 3-documentation capstone team from system design through Vercel deployment.',
+    ],
+    projectLinks: ['STI-ALABANG 360'],
+  },
+  {
+    id: 'freelance-web-dev',
+    title: experience.title,
+    organization: experience.organization,
+    location: experience.location,
+    period: experience.period,
+    items: experience.items,
+    projectLinks: ['Ball-lalo', 'Sassy Strands'],
+  },
+];
+
+export const affiliations = [
+  {
+    organization: 'STI-Alabang 360 Capstone Development Team',
+    position: 'Developer',
+    period: '2025 – Present',
+  },
+];
 
 export const inventoryProject = {
   name: 'Smart Inventory Management System',
@@ -131,8 +176,9 @@ export const education = {
 };
 
 export const certificates = [
-  { year: '2024', title: 'Java Fundamentals' },
+  { year: 'Nov 2026', title: 'AWS Academy Graduate – Cloud Foundations', issuer: 'Amazon Web Services' },
   { year: '2025', title: 'Code Fest Tagisan ng Talino' },
+  { year: '2024', title: 'Java Fundamentals', issuer: 'Oracle Academy' },
 ];
 
 // ---------------------------------------------------------------------------
@@ -297,8 +343,8 @@ export const hardSkills = [
   { title: 'Auth & Role-Based Access', description: 'Sign-in flows and role permissions, enforced in the database through row-level security.', shownIn: ['Sassy Strands', 'STI-360'] },
   { title: 'Responsive UI Development', description: 'Layouts that adapt to phones and desktops, made with React, Tailwind CSS, Bootstrap and plain CSS.', shownIn: ['STI-360', 'Sassy Strands', 'Ball-Lalo'] },
   { title: 'AI Chatbot Integration', description: 'Hooking business systems up to OpenAI’s GPT-4o-mini so a chatbot can handle customer questions.', shownIn: ['Ball-Lalo'] },
-  { title: 'Core AWS Services & Architecture', description: 'Working knowledge of the AWS platform and its core services, including S3, EC2, Lambda and RDS.', shownIn: [] },
-  { title: 'AWS S3, EC2, Lambda & RDS', description: 'Object storage (S3), virtual servers (EC2), serverless functions (Lambda) and managed relational databases (RDS).', shownIn: [] },
+  { title: 'Core AWS Services & Architecture', description: 'Working knowledge of the AWS platform and its core services, including VPC, S3, EC2, Lambda and RDS.', shownIn: ['AWS Academy Cloud Foundations'] },
+  { title: 'AWS VPC, S3, EC2, Lambda & RDS', description: 'Virtual private cloud (VPC), object storage (S3), virtual servers (EC2), serverless functions (Lambda) and managed relational databases (RDS).', shownIn: [] },
   { title: 'Cloud Deployment', description: 'Putting apps live on Vercel, with Supabase as the hosted backend.', shownIn: ['STI-360', 'Sassy Strands', 'CommutePH'] },
   { title: 'Game Development', description: 'Building a 2D survival game with Unity and C#, including its systems, saving, minigames and interface.', shownIn: ['Pagpag: The Hunger Games'] },
   { title: 'Version Control (Git)', description: 'Working with branches and pull requests on GitHub across every project.', shownIn: ['Sassy Strands', 'Pagpag: The Hunger Games', 'This portfolio'] },

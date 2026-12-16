@@ -1,99 +1,163 @@
 import { useState } from 'react';
-import { skillGroups, skillLenses, awsServices, hardSkills, softSkills, toolkit } from '../data/profile.js';
-import { slug } from '../sections.js';
-import Item from './Item.jsx';
+import {
+  skillGroups,
+  skillLenses,
+  awsServices,
+  hardSkills,
+  softSkills,
+  toolkit,
+} from '../data/profile.js';
 import Section from './Section.jsx';
 
-const GROUPS = ['Frontend', 'Backend', 'Database'];
+const TOOLKIT_GROUPS = ['Frontend', 'Backend', 'Database'];
+const DETAIL_TABS = [
+  { id: 'hard', label: 'Top 10 Hard Skills' },
+  { id: 'toolkit', label: 'Languages & Tools' },
+  { id: 'soft', label: 'Soft Skills' },
+];
 
-export default function Skills(props) {
+export default function Skills() {
   const [lensId, setLensId] = useState('all');
-  const lens = skillLenses.find((l) => l.id === lensId);
+  const [activeTab, setActiveTab] = useState('hard');
+
+  const lens = skillLenses.find((l) => l.id === lensId) || skillLenses[0];
   const inLens = (item) => !lens.items || lens.items.includes(item);
-  const count = lens.items ? lens.items.length : skillGroups.reduce((n, g) => n + g.items.length, 0);
+  const count = lens.items
+    ? lens.items.length
+    : skillGroups.reduce((n, g) => n + g.items.length, 0);
 
   return (
     <Section
       id="skills"
+      eyebrow="Capabilities"
       title="Skills"
-      intro="My stack, laid out as a network with a subnet for each category. Choose a grouping to light up the skills inside it."
-      {...props}
+      intro="My technical stack across languages, frameworks, cloud platforms, networking, and databases."
     >
-      <div className="lens-bar" role="group" aria-label="Skill groupings">
-        {skillLenses.map((l) => (
-          <button key={l.id} type="button" className="lens" aria-pressed={lensId === l.id} onClick={() => setLensId(l.id)}>
-            {l.name}
-          </button>
-        ))}
-      </div>
-      <p className="lens-status" aria-live="polite">
-        {lens.items ? `${lens.name}: ${count} skills highlighted.` : `Showing all ${count} skills.`}
-      </p>
-      <div className="card subnets">
-        {skillGroups.map((g) => (
-          <div key={g.id} className={`subnet subnet-${g.id}`}>
-            <h3>{g.name}</h3>
-            <ul className="chips">
-              {g.items.map((item) => {
-                const on = inLens(item);
-                const service = awsServices[item];
-                return (
-                  <li key={item} className={`chip ${on ? 'is-on' : 'is-off'} ${service ? 'chip-aws' : ''}`}>
-                    <span className="chip-name">{item.replace('AWS ', '')}</span>
-                    {service && <span className="chip-note">{service}</span>}
-                    {!on && <span className="visually-hidden"> (not in this grouping)</span>}
-                  </li>
-                );
-              })}
-            </ul>
+      <div className="skills-core">
+        <div className="lens-header">
+          <div className="filter-bar" role="group" aria-label="Skill groupings">
+            {skillLenses.map((l) => (
+              <button
+                key={l.id}
+                type="button"
+                className={`filter-pill ${lensId === l.id ? 'is-active' : ''}`}
+                aria-pressed={lensId === l.id}
+                onClick={() => setLensId(l.id)}
+              >
+                {l.name}
+              </button>
+            ))}
           </div>
-        ))}
-      </div>
+          <p className="lens-status" aria-live="polite">
+            {lens.items
+              ? `${count} skills highlighted`
+              : `Showing all ${count} core skills`}
+          </p>
+        </div>
 
-      <h3 className="sub-title">Top 10 Hard Skills</h3>
-      <ol className="hard">
-        {hardSkills.map((s, i) => (
-          <Item key={s.title} id={`hard-${slug(s.title)}`} className="card hard-skill">
-            <span className="rank" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-            <div>
-              <h4>{s.title}</h4>
-              <p>{s.description}</p>
-              {s.shownIn.length > 0 && (
-                <p className="evidence"><span className="soft">Shown in: </span>{s.shownIn.join(', ')}</p>
-              )}
-            </div>
-          </Item>
-        ))}
-      </ol>
-
-      <h3 className="sub-title">Languages &amp; Tools</h3>
-      <div className="card toolkit">
-        {GROUPS.map((g) => {
-          const items = toolkit.filter((t) => t.group === g);
-          if (!items.length) return null;
-          return (
-            <div key={g}>
-              <h4>{g}</h4>
-              <ul className="tool-list">
-                {items.map((t) => (
-                  <li key={t.title}>
-                    <strong>{t.title}</strong>
-                    {t.description && <span className="soft"> — {t.description}</span>}
-                    {t.usedIn?.length > 0 && <span className="used">Used in {t.usedIn.join(', ')}</span>}
-                  </li>
-                ))}
+        <div className="skill-groups-grid">
+          {skillGroups.map((group) => (
+            <div key={group.id} className="card skill-group-card">
+              <h3>{group.name}</h3>
+              <ul className="skill-chips">
+                {group.items.map((item) => {
+                  const active = inLens(item);
+                  const awsNote = awsServices[item];
+                  return (
+                    <li
+                      key={item}
+                      className={`skill-chip ${active ? 'is-on' : 'is-dim'} ${awsNote ? 'is-aws' : ''}`}
+                    >
+                      <span className="skill-chip-name">{item}</span>
+                      {awsNote && <span className="skill-chip-note">{awsNote}</span>}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
-          );
-        })}
+          ))}
+        </div>
       </div>
 
-      <h3 className="sub-title">Soft Skills</h3>
-      <ul className="soft-skills">
-        {softSkills.map((s) => (
-          <li key={s.title} className="card"><strong>{s.title}</strong><span>{s.evidence}</span></li>
-        ))}
-      </ul>
+      <div className="skills-details">
+        <div className="tabs-bar" role="tablist" aria-label="Additional skill details">
+          {DETAIL_TABS.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tab.id}
+              className={`tab-btn ${activeTab === tab.id ? 'is-active' : ''}`}
+              onClick={() => setActiveTab(tab.id)}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {activeTab === 'hard' && (
+          <ol className="hard-grid" role="tabpanel">
+            {hardSkills.map((skill, idx) => (
+              <li key={skill.title} className="card hard-card">
+                <span className="hard-rank" aria-hidden="true">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <div className="hard-body">
+                  <h4>{skill.title}</h4>
+                  <p>{skill.description}</p>
+                  {skill.shownIn.length > 0 && (
+                    <p className="hard-evidence">
+                      <span>Shown in:</span> {skill.shownIn.join(', ')}
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+
+        {activeTab === 'toolkit' && (
+          <div className="toolkit-grid" role="tabpanel">
+            {TOOLKIT_GROUPS.map((groupName) => {
+              const items = toolkit.filter((t) => t.group === groupName);
+              if (!items.length) return null;
+              return (
+                <div key={groupName} className="card toolkit-card">
+                  <h4>{groupName}</h4>
+                  <ul className="toolkit-list">
+                    {items.map((tool) => (
+                      <li key={tool.title} className="toolkit-row">
+                        <div className="toolkit-row-head">
+                          <strong>{tool.title}</strong>
+                          {tool.usedIn?.length > 0 && (
+                            <span className="toolkit-used">
+                              {tool.usedIn.join(', ')}
+                            </span>
+                          )}
+                        </div>
+                        {tool.description && (
+                          <p className="toolkit-desc">{tool.description}</p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {activeTab === 'soft' && (
+          <ul className="soft-grid" role="tabpanel">
+            {softSkills.map((skill) => (
+              <li key={skill.title} className="card soft-card">
+                <h4>{skill.title}</h4>
+                <p>{skill.evidence}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </Section>
   );
 }

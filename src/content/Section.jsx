@@ -1,14 +1,14 @@
-// Shared heading block. `headingRef` lets the panel move focus to the heading
-// after keyboard navigation.
-export default function Section({ id, title, intro, children, headingRef, level = 2 }) {
-  const H = `h${level}`;
+export default function Section({ id, eyebrow, title, intro, children }) {
   return (
-    <section className="content-section" id={`sec-${id}`} aria-labelledby={`${id}-title`}>
-      <header className="section-head">
-        <H id={`${id}-title`} ref={headingRef} tabIndex={-1}>{title}</H>
-        {intro && <p className="section-intro">{intro}</p>}
-      </header>
-      {children}
+    <section className="section" id={`sec-${id}`} aria-labelledby={`${id}-title`}>
+      <div className="container">
+        <header className="section-head">
+          {eyebrow && <p className="section-eyebrow">{eyebrow}</p>}
+          <h2 id={`${id}-title`} className="section-title">{title}</h2>
+          {intro && <p className="section-intro">{intro}</p>}
+        </header>
+        {children}
+      </div>
     </section>
   );
 }
